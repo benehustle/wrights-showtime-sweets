@@ -74,6 +74,7 @@ export default defineConfig({
         book: resolve("book.html"),
         contact: resolve("contact.html"),
         privacy: resolve("privacy.html"),
+        terms: resolve("terms.html"),
         notfound: resolve("404.html"),
       },
     },

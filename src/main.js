@@ -1,5 +1,6 @@
 import "./styles.css";
 import { SITE } from "./site.js";
+import { renderFill } from "./markup.js";
 
 function cellMarkup(count) {
   const total = Number(count) || 0;
@@ -9,6 +10,12 @@ function cellMarkup(count) {
   }
   return html;
 }
+
+document.querySelectorAll("[data-fill]").forEach((node) => {
+  const html = renderFill(node.dataset.fill);
+  if (html === null) return;
+  node.innerHTML = html;
+});
 
 const header = document.querySelector(".site-header");
 const toggle = document.querySelector(".nav-toggle");

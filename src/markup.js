@@ -71,6 +71,15 @@ export function socialItems() {
     .filter((item) => item.url);
 }
 
+export function cellMarkup(count = SITE.varieties) {
+  const total = Number(count) || 0;
+  let html = "";
+  for (let i = 0; i < total; i += 1) {
+    html += i === total - 1 ? '<i class="lit on"></i>' : '<i class="lit"></i>';
+  }
+  return html;
+}
+
 export function pageBase() {
   if (typeof document === "undefined") return "./";
   return document.body?.dataset.base || "./";
@@ -86,29 +95,31 @@ function phoneLink() {
   return `<a href="tel:${SITE.phone.tel}" aria-label="Call ${esc(SITE.brand)} on ${esc(SITE.phone.display)}">${esc(SITE.phone.display)}</a>`;
 }
 
-function followLinksHtml(className = "follow-links") {
-  const items = socialItems();
+function socialLink(item) {
+  return `<a href="${esc(item.url)}" target="_blank" rel="noopener" aria-label="${esc(SITE.brand)} on ${esc(item.label)} (opens in a new tab)">${esc(item.label)}</a>`;
+}
+
+function followLinksHtml(className = "follow-links", { skipFacebook = false } = {}) {
+  const items = socialItems().filter((item) => !(skipFacebook && item.key === "facebook"));
   if (!items.length) return "";
-  const links = items
-    .map((item) => `<a href="${esc(item.url)}" rel="noopener noreferrer">${esc(item.label)}</a>`)
-    .join("");
-  return `<p class="${className}">${links}</p>`;
+  return `<p class="${className}">${items.map(socialLink).join("")}</p>`;
 }
 
-function callLine(kind) {
-  if (kind === "next") {
-    return `<p>Call ${phoneLink()} to ask where we'll be.</p>`;
-  }
-  return `<p class="follow-fallback">Call ${phoneLink()}, ${esc(SITE.phone.hours)}, and we'll tell you where we're headed.</p>`;
+function facebookUrl() {
+  return safeUrl(SITE.socials.facebook);
 }
 
-export function cellMarkup(count = SITE.varieties) {
-  const total = Number(count) || 0;
-  let html = "";
-  for (let i = 0; i < total; i += 1) {
-    html += i === total - 1 ? '<i class="lit on"></i>' : '<i class="lit"></i>';
-  }
-  return html;
+function facebookButton(variant = "secondary") {
+  const url = facebookUrl();
+  if (!url) return "";
+  const cls = variant === "primary" ? "btn btn-primary" : "btn btn-secondary";
+  return `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener" aria-label="See dates on Facebook (opens in a new tab)">See dates on Facebook</a>`;
+}
+
+function whereNextSocials() {
+  const items = socialItems().filter((item) => item.key !== "facebook");
+  if (!items.length) return "";
+  return `<p class="follow-links where-next-socials">${items.map(socialLink).join("")}</p>`;
 }
 
 function showRow(show, { recent = false } = {}) {
@@ -132,22 +143,40 @@ function showRow(show, { recent = false } = {}) {
   </article>`;
 }
 
+function upcomingLines(upcoming) {
+  if (!upcoming.length) return "";
+  return upcoming.map((show) => {
+    const where = show.town ? `${show.name}, ${show.town}` : show.name;
+    return `<p class="where-next-line"><span class="where-next-date">${esc(formatRange(show.start, show.end))}</span> <span class="where-next-meta">${esc(where)}</span></p>`;
+  }).join("");
+}
+
 export function renderFill(name) {
   const { upcoming, past } = splitShows();
   const links = socialItems();
 
-  if (name === "nextup") {
-    if (!upcoming.length) {
-      const tail = links.length ? followLinksHtml() : callLine("next");
-      return `<div class="nextup-empty"><p>Dates go up on our socials first.</p>${tail}</div>`;
-    }
-    const show = upcoming[0];
-    const where = show.town ? `${show.name}, ${show.town}` : show.name;
-    return `<div class="nextup-live"><p class="nextup-date">${esc(formatRange(show.start, show.end))}</p><div class="nextup-meta"><h3>${esc(where)}</h3><a class="text-link" href="${pageHref("shows.html")}">All dates →</a></div></div>`;
+  if (name === "where-next-home") {
+    const lines = upcomingLines(upcoming);
+    return `${lines}<div class="where-next-actions">${facebookButton("secondary")}${whereNextSocials()}</div>`;
+  }
+
+  if (name === "where-next-shows") {
+    const rows = upcoming.length
+      ? `<div class="show-list">${upcoming.map((show) => showRow(show)).join("")}</div>`
+      : "";
+    return `${rows}<div class="where-next-actions">${facebookButton("primary")}${whereNextSocials()}</div><p class="spot">Look for the pink and purple marquee with the yellow valance.</p>`;
+  }
+
+  if (name === "where-next-compact") {
+    const url = facebookUrl();
+    if (!url) return `<p class="where-next-compact">Dates change, and Facebook has them first.</p>`;
+    return `<p class="where-next-compact">Dates change, and Facebook has them first. <a class="text-link" href="${esc(url)}" target="_blank" rel="noopener" aria-label="See dates on Facebook (opens in a new tab)">See dates on Facebook →</a></p>`;
   }
 
   if (name === "follow") {
-    if (!links.length) return callLine("follow");
+    if (!links.length) {
+      return `<p class="follow-fallback">Call ${phoneLink()}, ${esc(SITE.phone.hours)}, and we'll tell you where we're headed.</p>`;
+    }
     return `<p>New dates, last-minute changes and news on the second stand go up here first.</p>${followLinksHtml()}`;
   }
 
@@ -155,50 +184,34 @@ export function renderFill(name) {
     return links.length ? followLinksHtml("follow-links footer-links") : "";
   }
 
-  if (name === "shows-upcoming") {
-    if (!upcoming.length) {
-      const tail = links.length
-        ? followLinksHtml()
-        : callLine("follow");
-      return `<div class="empty-shows"><h2>Dates go up on our socials first.</h2><p>Follow along and you'll see each show as it goes up.</p>${tail}</div>`;
-    }
-    return `<div class="show-list">${upcoming.map((show) => showRow(show)).join("")}</div>`;
-  }
-
   if (name === "shows-recent") {
     if (!past.length) {
       return `<p class="circuit">"From Canberra to Cairns, regional country shows to Royal exhibitions." That's the circuit we work, season after season.</p>`;
     }
-    return `<p class="circuit">"From Canberra to Cairns, regional country shows to Royal exhibitions." That's the circuit, and here's where the stand has been lately.</p><div class="show-list recent">${past.map((show) => showRow(show, { recent: true })).join("")}</div>`;
+    return `<h2>Recently</h2><p class="circuit">"From Canberra to Cairns, regional country shows to Royal exhibitions." That's the circuit, and here's where the stand has been lately.</p><div class="show-list recent">${past.map((show) => showRow(show, { recent: true })).join("")}</div>`;
   }
 
   if (name === "list-follow") {
-    if (!links.length) return callLine("follow");
+    if (!links.length) {
+      return `<p class="follow-fallback">Call ${phoneLink()}, ${esc(SITE.phone.hours)}, and we'll tell you where we're headed.</p>`;
+    }
     return `<p>Or follow us and catch the next one.</p>${followLinksHtml()}`;
   }
 
   if (name === "vip-button") {
     const url = safeUrl(SITE.vip.signupUrl);
     if (!SITE.vip.on || !url) return "";
-    return `<a class="btn btn-primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Join the VIP Lolly Club for $5 (opens our sign-up page in a new tab)">Join for $5</a>`;
+    return `<a class="btn btn-primary" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Join the yearly VIP membership for $5 (opens our sign-up page in a new tab)">Join for $5</a>`;
   }
 
   if (name === "bags") {
-    if (!SITE.bags.on || !SITE.bags.items?.length) {
-      return `<p class="bag-line">Three bag sizes, priced on the board at the stand.</p>`;
-    }
-    const cols = SITE.bags.items.map((item) => {
-      const price = item.price ? `<p class="bag-price">$${esc(item.price)}</p>` : "";
-      const weight = item.weight ? `<p>${esc(item.weight)}</p>` : "";
-      return `<div class="bag-col"><h3>${esc(item.name || "")}</h3>${weight}${price}</div>`;
-    }).join("");
-    return `<div class="bag-grid">${cols}</div><p class="bag-note">Prices can change by event. Check the board at the stand.</p>`;
+    return "";
   }
 
   if (name === "blog-story") {
     const url = safeUrl(SITE.socials.blogStory);
     if (!url) return "";
-    return `<p><a class="text-link" href="${esc(url)}" rel="noopener noreferrer">Read the full story on our blog →</a></p>`;
+    return `<p><a class="text-link" href="${esc(url)}" target="_blank" rel="noopener">Read the full story on our blog →</a></p>`;
   }
 
   return null;
