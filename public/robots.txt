@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ehustle-dev.github.io/wrights-showtime-sweets/sitemap.xml

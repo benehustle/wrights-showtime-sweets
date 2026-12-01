@@ -1,87 +1,176 @@
 import "./styles.css";
+import { SITE } from "./site.js";
+
+function cellMarkup(count) {
+  const total = Number(count) || 0;
+  let html = "";
+  for (let i = 0; i < total; i += 1) {
+    html += i === total - 1 ? '<i class="lit on"></i>' : '<i class="lit"></i>';
+  }
+  return html;
+}
 
 const header = document.querySelector(".site-header");
 const toggle = document.querySelector(".nav-toggle");
-const nav = document.querySelector(".nav");
+const panel = document.querySelector(".nav-panel");
+
+function setMenu(open) {
+  if (!header || !toggle || !panel) return;
+  header.classList.toggle("is-open", open);
+  toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  panel.hidden = !open;
+  document.body.classList.toggle("nav-lock", open);
+}
+
+toggle?.addEventListener("click", () => {
+  setMenu(!header.classList.contains("is-open"));
+});
+
+panel?.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => setMenu(false));
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setMenu(false);
+});
+
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 1080) setMenu(false);
+});
 
 const onScroll = () => {
-  if (!header) return;
-  header.classList.toggle("is-scrolled", window.scrollY > 16);
+  header?.classList.toggle("is-scrolled", window.scrollY > 8);
 };
-
 onScroll();
 window.addEventListener("scroll", onScroll, { passive: true });
 
-if (toggle && nav) {
-  toggle.addEventListener("click", () => {
-    const open = toggle.getAttribute("aria-expanded") === "true";
-    toggle.setAttribute("aria-expanded", String(!open));
-    nav.classList.toggle("is-open", !open);
-  });
-
-  nav.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      toggle.setAttribute("aria-expanded", "false");
-      nav.classList.remove("is-open");
-    });
-  });
-}
-
-const reveals = document.querySelectorAll(".reveal");
-if (reveals.length && "IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.14, rootMargin: "0px 0px -8% 0px" }
-  );
-  reveals.forEach((el) => observer.observe(el));
-} else {
-  reveals.forEach((el) => el.classList.add("is-visible"));
-}
-
-document.querySelectorAll("[data-year]").forEach((el) => {
-  el.textContent = String(new Date().getFullYear());
+const year = String(new Date().getFullYear());
+document.querySelectorAll("[data-year]").forEach((node) => {
+  node.textContent = year;
 });
 
-const form = document.querySelector("form[name='contact']");
-const status = document.querySelector(".form-status");
+document.querySelectorAll(".run").forEach((run) => {
+  const count = Number(SITE.varieties) || 0;
+  if (run.children.length !== count) {
+    run.innerHTML = cellMarkup(count);
+    run.style.setProperty("--n", String(count));
+  }
+});
 
-if (form) {
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (status) {
-      status.textContent = "Sending…";
-      status.className = "form-status";
-    }
-
-    const data = new FormData(form);
-
-    try {
-      const response = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams(data).toString(),
-      });
-
-      if (!response.ok) throw new Error("Request failed");
-
-      form.reset();
-      if (status) {
-        status.textContent = "Thanks - we’ll call you back soon!";
-        status.className = "form-status ok";
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sweep = document.querySelector('[data-run="sweep"]');
+if (sweep && !reduceMotion) {
+  const cells = [...sweep.querySelectorAll("i")];
+  let played = false;
+  const start = () => {
+    if (played) return;
+    played = true;
+    cells.forEach((cell) => cell.classList.remove("lit", "on"));
+    cells.forEach((cell, index) => {
+      window.setTimeout(() => {
+        cell.classList.add("lit");
+        cells.forEach((other) => other.classList.remove("on"));
+        cell.classList.add("on");
+      }, index * 50);
+    });
+  };
+  if ("IntersectionObserver" in window) {
+    const watcher = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        start();
+        watcher.disconnect();
       }
-    } catch {
-      if (status) {
-        status.textContent =
-          "Couldn’t send right now. Call 0448 143 329 or email wrights.showtime.sweets@gmail.com.";
-        status.className = "form-status err";
-      }
-    }
-  });
+    }, { threshold: 0.4 });
+    watcher.observe(sweep);
+  }
 }
+
+const BOOK_SUCCESS = `Thanks, your enquiry is in. We'll get back to you about your show. If the dates are close, give us a call on <a href="tel:${SITE.phone.tel}">${SITE.phone.display}</a>, ${SITE.phone.hours}.`;
+const BOOK_ERROR = `That didn't send. Email us at ${SITE.email} or call <a href="tel:${SITE.phone.tel}">${SITE.phone.display}</a>.`;
+const CONTACT_SUCCESS = `Thanks, it's in. We'll get back to you soon. If it's urgent, call <a href="tel:${SITE.phone.tel}">${SITE.phone.display}</a>, ${SITE.phone.hours}.`;
+const CONTACT_ERROR = `That didn't send. Email us at ${SITE.email} or call <a href="tel:${SITE.phone.tel}">${SITE.phone.display}</a>.`;
+
+function fieldError(input, message) {
+  const field = input.closest(".field, .radios, .not-show") || input.parentElement;
+  let note = field.querySelector(".field-error");
+  if (!message) {
+    input.removeAttribute("aria-invalid");
+    if (note) note.hidden = true;
+    return true;
+  }
+  if (!note) {
+    note = document.createElement("p");
+    note.className = "field-error";
+    field.append(note);
+  }
+  note.hidden = false;
+  note.textContent = message;
+  input.setAttribute("aria-invalid", "true");
+  if (!input.hasAttribute("aria-describedby")) {
+    const id = input.id ? `${input.id}-error` : "";
+    if (id) {
+      note.id = id;
+      input.setAttribute("aria-describedby", id);
+    }
+  }
+  return false;
+}
+
+function validate(form) {
+  let ok = true;
+  let first = null;
+  const mark = (input, message) => {
+    const good = fieldError(input, message);
+    if (!good && !first) first = input;
+    if (!good) ok = false;
+  };
+
+  form.querySelectorAll("[required]").forEach((input) => {
+    if (input.type === "radio" || input.type === "checkbox") return;
+    const value = input.value.trim();
+    if (!value) mark(input, "Please fill this in.");
+    else mark(input, "");
+  });
+
+  const email = form.querySelector('[name="email"]');
+  if (email && email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+    mark(email, "That email doesn't look right. Check it and try again.");
+  }
+
+  const phone = form.querySelector('[name="phone"]');
+  if (phone && phone.value.trim()) {
+    const digits = phone.value.replace(/\D/g, "");
+    if (digits.length < 8) mark(phone, "Please add a phone number we can call.");
+  }
+
+  if (first) first.focus();
+  return ok;
+}
+
+function showStatus(form, kind) {
+  const status = form.querySelector("[data-status]");
+  if (!status) return;
+  const book = form.dataset.form === "book";
+  const message = kind === "success"
+    ? (book ? BOOK_SUCCESS : CONTACT_SUCCESS)
+    : (book ? BOOK_ERROR : CONTACT_ERROR);
+  status.hidden = false;
+  status.classList.toggle("is-error", kind === "error");
+  status.classList.toggle("is-success", kind === "success");
+  status.innerHTML = message;
+  if (kind === "success") form.querySelector(".form-fields")?.setAttribute("hidden", "");
+  status.focus?.();
+}
+
+document.querySelectorAll("form[data-form]").forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const honey = form.querySelector('[name="company_website"]');
+    if (honey?.value) return;
+    if (!validate(form)) return;
+    // Front end only. Max wires sending, then calls the success or error state from the response.
+    // Until that lands, a valid form shows the error state so we never claim an enquiry arrived.
+    showStatus(form, "error");
+  });
+});

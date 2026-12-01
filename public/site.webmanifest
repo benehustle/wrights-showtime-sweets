@@ -1,0 +1,11 @@
+{
+  "name": "Wright's Pick 'n' Mix XXL",
+  "short_name": "Wright's",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ],
+  "theme_color": "#090918",
+  "background_color": "#090918",
+  "display": "browser"
+}
