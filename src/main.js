@@ -174,3 +174,18 @@ document.querySelectorAll("form[data-form]").forEach((form) => {
     showStatus(form, "error");
   });
 });
+
+// Keep content visible without JavaScript. Animate only as each stop enters view.
+if (!reduceMotion && 'IntersectionObserver' in window) {
+  const steps = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-revealed');
+      steps.unobserve(entry.target);
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.visit-path li').forEach((step, index) => {
+    step.style.setProperty('--delay', `${(index % 5) * 70}ms`);
+    steps.observe(step);
+  });
+}

@@ -21,14 +21,14 @@
   <meta name="twitter:description" content="Wright's Pick 'n' Mix XXL is a family-owned travelling lolly stall at agricultural shows and festivals in QLD, NSW, the ACT and VIC. Fill the bag to the brim.">
   <meta name="twitter:image" content="https://ehustle-dev.github.io/wrights-showtime-sweets/images/og.jpg">
   <meta name="twitter:image:alt" content="The Wright's Pick 'n' Mix XXL stand lit up at night at a show.">
-  <meta name="theme-color" content="#090918">
+  <meta name="theme-color" content="#10071f">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="manifest" href="./site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -72,7 +72,7 @@
         <a href="./book.html">Book us</a>
         <a href="./contact.html">Contact</a>
       </nav>
-      <a class="header-phone" href="tel:+61448143329" aria-label="Call Wright's Pick 'n' Mix XXL on 0448 143 329">0448 143 329</a>
+      <a class="header-phone" href="tel:+61448143329" aria-label="Call Wright's Pick 'n' Mix XXL on 0448 143 329">Call us</a>
       <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-panel">
         <span></span><span></span><span></span>
       </button>
@@ -93,18 +93,12 @@
   </header>
   <main id="content">
     <section class="hero hero-split">
-      <div class="specks" aria-hidden="true">
-        <span class="speck twinkle" style="--x:74%;--y:6%;--s:3px;--r:16deg;--o:.5;--d:7s"></span>
-        <span class="speck" style="--x:82%;--y:10%;--s:4px;--r:22deg;--o:.72"></span>
-        <span class="speck twinkle" style="--x:89%;--y:4%;--s:2px;--r:28deg;--o:.4;--d:8.4s"></span>
-        <span class="speck" style="--x:93%;--y:13%;--s:3px;--r:14deg;--o:.6"></span>
-        <span class="speck pink" style="--x:78%;--y:14%;--s:3px;--r:20deg;--o:.85"></span>
-        <span class="speck twinkle" style="--x:96%;--y:8%;--s:5px;--r:18deg;--o:.35;--d:6.4s"></span>
-        <span class="speck" style="--x:71%;--y:8%;--s:2px;--r:26deg;--o:.55"></span>
-        <span class="speck" style="--x:86%;--y:17%;--s:2px;--r:12deg;--o:.48"></span>
-        <span class="speck" style="--x:76%;--y:3%;--s:4px;--r:24deg;--o:.38"></span>
-        <span class="speck" style="--x:91%;--y:18%;--s:3px;--r:30deg;--o:.66"></span>
-      </div>
+      <picture class="hero-backdrop-pic">
+      <source media="(max-width: 699px)" type="image/webp" srcset="./images/photos/wss-night-hero-mobile-4x5-960w.webp 960w, ./images/photos/wss-night-hero-mobile-4x5-1600w.webp 1600w" sizes="100vw">
+      <source type="image/webp" srcset="./images/photos/wss-night-hero-desktop-1600w.webp 1600w, ./images/photos/wss-night-hero-desktop-2400w.webp 2400w" sizes="100vw">
+      <img class="hero-backdrop" src="./images/photos/wss-night-hero-desktop-2400w.jpg" alt="" fetchpriority="high" width="2400" height="2070">
+    </picture>
+      
       <div class="hero-copy">
         <h1>Australia's travelling pick 'n' mix.</h1>
         <p class="lead">We bring the lolly party to agricultural shows and festivals up the east coast, and you fill the bag to the brim.</p>
@@ -112,14 +106,7 @@
           <a class="btn btn-primary" href="./shows.html">See where we are</a>
         </div>
       </div>
-      <div class="hero-photo">
-        <picture>
-          <source media="(max-width: 760px)" type="image/webp" srcset="./images/photos/wss-night-hero-mobile-4x5-960w.webp 960w, ./images/photos/wss-night-hero-mobile-4x5-1600w.webp 1600w" sizes="100vw">
-          <source media="(max-width: 760px)" type="image/jpeg" srcset="./images/photos/wss-night-hero-mobile-4x5-960w.jpg 960w, ./images/photos/wss-night-hero-mobile-4x5-1600w.jpg 1600w" sizes="100vw">
-          <source type="image/webp" srcset="./images/photos/wss-night-hero-desktop-1600w.webp 1600w, ./images/photos/wss-night-hero-desktop-2400w.webp 2400w" sizes="58vw">
-          <img src="./images/photos/wss-night-hero-desktop-1600w.jpg" srcset="./images/photos/wss-night-hero-desktop-1600w.jpg 1600w, ./images/photos/wss-night-hero-desktop-2400w.jpg 2400w" sizes="58vw" width="2400" height="2070" alt="The Wright's Pick 'n' Mix XXL stand lit up at night at a show, with fireworks overhead." fetchpriority="high" decoding="async">
-        </picture>
-      </div>
+      
     </section>
     <section class="nextup" aria-label="Next up">
       <div class="wrap nextup-grid">
@@ -131,18 +118,62 @@
     </section>
     <section class="band band-night">
       <div class="wrap">
-        <h2 class="count-title"><span class="count-num">44</span><span class="count-rest">to pick from.</span></h2>
-        <div class="run-block">
-          <div class="run" role="img" style="--n:44" data-run="sweep" aria-label="The stand's 44 lolly trays, from the entrance to the exit"></div>
-          <ul class="run-signs">
-            <li class="sign-enter">Enter and pay here</li>
-            <li class="sign-sanitise">Sanitise. Two gloves on.</li>
-            <li class="sign-fill">Fill the bag to the brim!</li>
-            <li class="sign-exit">Exit only</li>
-          </ul>
-        </div>
-        <p>Pay at the front, glove up and work your way along the trays. Out the far end with a full bag.</p>
-        <p><a class="text-link" href="./lollies.html">How a visit works →</a></p>
+        <div class="visit-head">
+        <h2>How a visit works</h2>
+        <span class="disco-sparkle" aria-hidden="true"></span>
+      </div>
+        <ol class="visit-path">
+          <li>
+            <div class="step-stop">
+              <span class="step-number" aria-hidden="true">1</span>
+              <span class="step-motif step-motif--bag" aria-hidden="true"></span>
+            </div>
+            <div class="step-copy">
+              <h3>Enter and pay here.</h3>
+              <p>Pick your bag size and pay at the front table before you go in.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-stop">
+              <span class="step-number" aria-hidden="true">2</span>
+              <span class="step-motif step-motif--drip" aria-hidden="true"></span>
+            </div>
+            <div class="step-copy">
+              <h3>Sanitise.</h3>
+              <p>Hands first, at the entrance.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-stop">
+              <span class="step-number" aria-hidden="true">3</span>
+              <span class="step-motif step-motif--gloves" aria-hidden="true"></span>
+            </div>
+            <div class="step-copy">
+              <h3>Two gloves on.</h3>
+              <p>One on each hand. No food or drink past the rope.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-stop">
+              <span class="step-number" aria-hidden="true">4</span>
+              <span class="step-motif step-motif--tray" aria-hidden="true"></span>
+            </div>
+            <div class="step-copy">
+              <h3>Fill the bag to the brim!</h3>
+              <p>Work your way along the trays and pack it in.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-stop">
+              <span class="step-number" aria-hidden="true">5</span>
+              <span class="step-motif step-motif--exit" aria-hidden="true"></span>
+            </div>
+            <div class="step-copy">
+              <h3>Exit only.</h3>
+              <p>Out the far end, one way, so the line keeps moving.</p>
+            </div>
+          </li>
+        </ol><p class="visit-note">Three bag sizes, priced on the board at the stand.</p><p class="visit-cta"><a class="btn btn-secondary" href="./shows.html">See where we are</a></p>
       </div>
     </section>
     <section class="band band-white">
@@ -162,7 +193,7 @@
       </div>
     </section>
     <section class="band band-night">
-      <div class="wrap split">
+      <div class="wrap split vip-layout">
         <figure class="frame-night">
           <picture>
             <source type="image/webp" srcset="./images/photos/wss-vip-2027.webp">
@@ -182,7 +213,7 @@
         <h2>Running a show or festival?</h2>
         <p>Put a travelling lolly party on your grounds and give the crowd something to queue for.</p>
         <p><a class="btn btn-primary" href="./book.html">Book us for your show</a></p>
-        <p class="small">or call <a href="tel:+61448143329" aria-label="Call Wright's Pick 'n' Mix XXL on 0448 143 329">0448 143 329</a>, 9am to 5pm QLD time, 7 days.</p>
+        
       </div>
     </section>
     </main>
