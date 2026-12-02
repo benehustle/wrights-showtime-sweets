@@ -867,7 +867,11 @@ a { color: inherit; }
 .footer-badge { width: 96px; height: 96px; margin-bottom: 1rem; }
 .footer-name { font-weight: 800; max-width: 28ch; }
 .footer-meta { color: var(--smoke); font-size: var(--t-small); line-height: 1.5; max-width: 36ch; }
-.footer-nav { display: grid; gap: 0.45rem; justify-items: start; }
+.footer-nav { display: grid; justify-items: start; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-meta:has(a) { margin-bottom: 0; }
+.footer-links { row-gap: 0; }
+.footer-notes a { margin-block: -10px; vertical-align: middle; }
 .footer-nav a { color: var(--white); text-decoration: none; }
 .footer-nav a:hover,
 .footer-nav a:focus-visible,
