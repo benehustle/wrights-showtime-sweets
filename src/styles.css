@@ -540,19 +540,20 @@ a { color: inherit; }
   background: var(--white);
   border-radius: var(--radius);
 }
-.frame-night img,
-.vip-poster img {
+.frame-night img {
   display: block;
   width: auto;
   max-width: min(520px, calc(100vw - 3.5rem));
   height: auto;
 }
-.vip-compact .frame-night img,
-.vip-compact .vip-poster img {
-  max-width: min(520px, calc(100vw - 3.5rem));
-  max-height: 280px;
-  width: auto;
-  object-fit: contain;
+.vip-layout .vip-poster {
+  width: min(100%, 360px);
+  justify-self: center;
+}
+.vip-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .vip-copy .tagline { margin-top: 1rem; font-weight: 800; }
 .vip-copy .btn { margin-top: 1rem; }
@@ -1307,8 +1308,9 @@ body.page-light { background: var(--night); color: var(--white); }
   box-shadow: 0 12px 35px rgba(8, 2, 17, 0.35), 0 0 28px rgba(145, 25, 255, 0.18);
 }
 .split img { border-radius: 10px; }
+.split .vip-poster img { border-radius: 0; }
 .vip-layout .frame-night,
-.vip-layout .vip-poster { order: 0; justify-self: start; }
+.vip-layout .vip-poster { order: 0; justify-self: center; }
 .vip-layout .vip-copy { order: 1; }
 .tagline {
   font-family: var(--display);
@@ -1429,7 +1431,7 @@ body.page-light { background: var(--night); color: var(--white); }
   .step-copy p { max-width: none; }
   .visit-path li:last-child { padding-bottom: 0; }
   .vip-layout .frame-night,
-  .vip-layout .vip-poster { order: 0; justify-self: start; }
+  .vip-layout .vip-poster { order: 0; justify-self: center; }
   .site-header .brand img { width: 48px; height: 48px; }
   .where-next-actions { flex-direction: column; align-items: flex-start; }
   .visit-head .disco-sparkle { display: none; }

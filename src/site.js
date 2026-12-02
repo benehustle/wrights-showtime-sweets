@@ -26,7 +26,7 @@ export const SITE = {
   vip: {
     on: true,
     signupUrl: "https://mint-fire-crystal-orchid.grok.me",
-    image: "./images/photos/wss-vip-yearly-1600.jpg",
+    image: "./images/photos/wss-vip-card-843.jpg",
   },
   termsUrl: "./terms.html",
   termsPdf: "./terms.pdf",
