@@ -5,3 +5,5 @@ dist
 *.local
 
 .qa/
+
+mock-received.jsonl

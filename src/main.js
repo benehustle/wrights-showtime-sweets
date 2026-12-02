@@ -1,5 +1,9 @@
 import "./styles.css";
 import { SITE } from "./site.js";
+import { FORMS_WEBHOOK_URL, SITE_KEY } from "./forms-config.js";
+
+const pageLoadedAt = performance.now();
+let warnedPlaceholder = false;
 import { renderFill } from "./markup.js";
 
 function cellMarkup(count) {
@@ -170,15 +174,77 @@ function showStatus(form, kind) {
   status.focus?.();
 }
 
+function clean(value) {
+  return String(value || "").replace(/[\x00-\x09\x0b-\x1f\x7f-\x9f]/g, "").trim().slice(0, 2000);
+}
+
+function formPayload(form) {
+  const value = (name) => clean(form.elements.namedItem(name)?.value);
+  const book = form.dataset.form === "book";
+  const reply = value("reply");
+  const details = [];
+  if (book) {
+    ["organisation", "event_name", "event_dates", "town", "site_size"].forEach((name) => {
+      const input = form.elements.namedItem(name);
+      const fieldValue = clean(input.value);
+      if (fieldValue) details.push(`${input.labels[0].textContent.trim()}: ${fieldValue}`);
+    });
+    const power = form.querySelector('[name="power"]:checked');
+    if (power) details.push(`${power.closest("fieldset").querySelector("legend").textContent.trim()}: ${power.closest("label").textContent.trim()}`);
+    const notShow = form.elements.namedItem("not_show");
+    if (notShow.checked) details.push(`${notShow.closest("label").textContent.trim()}: Yes`);
+  }
+  return Object.fromEntries(Object.entries({
+    site_key: SITE_KEY,
+    form_name: form.dataset.form,
+    enquiry_type: book ? "Show booking enquiry" : "Website message",
+    page_url: location.href,
+    submitted_at: new Date().toISOString(),
+    visitor_name: value("name"),
+    visitor_email: book ? value("email") : (reply.includes("@") ? reply : ""),
+    visitor_phone: book ? value("phone") : (reply.includes("@") ? "" : reply),
+    visitor_message: value("message"),
+    visitor_details: details.join("\n"),
+  }).map(([key, item]) => [key, clean(item)]));
+}
+
 document.querySelectorAll("form[data-form]").forEach((form) => {
-  form.addEventListener("submit", (event) => {
+  let sending = false;
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const honey = form.querySelector('[name="company_website"]');
-    if (honey?.value) return;
-    if (!validate(form)) return;
-    // Front end only. Max wires sending, then calls the success or error state from the response.
-    // Until that lands, a valid form shows the error state so we never claim an enquiry arrived.
-    showStatus(form, "error");
+    if (sending || !validate(form)) return;
+    if (form.elements.namedItem("company_website")?.value || performance.now() - pageLoadedAt < 3000) {
+      showStatus(form, "success");
+      return;
+    }
+    if (FORMS_WEBHOOK_URL.includes("REPLACE_WITH")) {
+      if (!warnedPlaceholder) {
+        console.warn("Forms webhook URL has not been configured.");
+        warnedPlaceholder = true;
+      }
+      showStatus(form, "error");
+      return;
+    }
+    sending = true;
+    const button = form.querySelector('[type="submit"]');
+    if (button) button.disabled = true;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(FORMS_WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formPayload(form)),
+        signal: controller.signal,
+      });
+      showStatus(form, response.ok ? "success" : "error");
+    } catch {
+      showStatus(form, "error");
+    } finally {
+      window.clearTimeout(timeout);
+      sending = false;
+      if (button) button.disabled = false;
+    }
   });
 });
 
