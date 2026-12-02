@@ -1,10 +1,10 @@
 import "./styles.css";
 import { SITE } from "./site.js";
 import { FORMS_WEBHOOK_URL, SITE_KEY } from "./forms-config.js";
+import { renderFill } from "./markup.js";
 
 const pageLoadedAt = performance.now();
 let warnedPlaceholder = false;
-import { renderFill } from "./markup.js";
 
 function cellMarkup(count) {
   const total = Number(count) || 0;
@@ -194,12 +194,25 @@ function formPayload(form) {
     const notShow = form.elements.namedItem("not_show");
     if (notShow.checked) details.push(`${notShow.closest("label").textContent.trim()}: Yes`);
   }
+  const submitted = new Date();
+  const localParts = new Intl.DateTimeFormat("en-AU", {
+    timeZone: "Australia/Sydney",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).formatToParts(submitted);
+  const local = Object.fromEntries(localParts.map(({ type, value }) => [type, value]));
+  const submittedLocal = `${local.day} ${local.month} ${local.year}, ${local.hour}:${local.minute}${local.dayPeriod.toLowerCase()}`;
   return Object.fromEntries(Object.entries({
     site_key: SITE_KEY,
     form_name: form.dataset.form,
     enquiry_type: book ? "Show booking enquiry" : "Website message",
     page_url: location.href,
-    submitted_at: new Date().toISOString(),
+    submitted_at: submitted.toISOString(),
+    submitted_local: submittedLocal,
     visitor_name: value("name"),
     visitor_email: book ? value("email") : (reply.includes("@") ? reply : ""),
     visitor_phone: book ? value("phone") : (reply.includes("@") ? "" : reply),
