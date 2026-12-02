@@ -226,16 +226,16 @@ document.querySelectorAll("form[data-form]").forEach((form) => {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (sending || !validate(form)) return;
-    if (form.elements.namedItem("company_website")?.value || performance.now() - pageLoadedAt < 3000) {
-      showStatus(form, "success");
-      return;
-    }
     if (FORMS_WEBHOOK_URL.includes("REPLACE_WITH")) {
       if (!warnedPlaceholder) {
         console.warn("Forms webhook URL has not been configured.");
         warnedPlaceholder = true;
       }
       showStatus(form, "error");
+      return;
+    }
+    if (form.elements.namedItem("company_website")?.value || performance.now() - pageLoadedAt < 3000) {
+      showStatus(form, "success");
       return;
     }
     sending = true;
