@@ -1438,3 +1438,22 @@ body.page-light { background: var(--night); color: var(--white); }
   .visit-path li.is-revealed { animation: none; }
   .disco-sparkle { box-shadow: none; opacity: 0.45; }
 }
+
+/* Keep the story text legible over the canopy photograph. */
+.hero.hero-canopy .hero-copy {
+  background: #fff;
+  border-radius: 10px;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  margin: 1.5rem;
+}
+.run-signs li { font-size: 1rem; color: #fff; font-weight: 800; }
+.band-white .run-signs li { color: #fff; }
+.hero-white .run-signs li { color: #241033; }
+@media (min-width: 700px) { .run-signs li { font-size: 1rem; } }
+.hero.hero-canopy { justify-content: center; }
+.hero.hero-canopy .hero-copy {
+  flex: 0 0 auto;
+  width: calc(100% - 3rem);
+  max-width: 42rem;
+  align-self: flex-start;
+}

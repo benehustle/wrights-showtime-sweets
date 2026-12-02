@@ -201,7 +201,7 @@ export function renderFill(name) {
   if (name === "vip-button") {
     const url = safeUrl(SITE.vip.signupUrl);
     if (!SITE.vip.on || !url) return "";
-    return `<a class="btn btn-primary" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Join the yearly VIP membership for $5 (opens our sign-up page in a new tab)">Join for $5</a>`;
+    return `<a class="btn btn-primary" href="${esc(SITE.vip.signupUrl)}" target="_blank" rel="noopener" aria-label="Join the yearly VIP membership (opens the VIP sign-up page in a new tab)">Join the VIP Club</a>`;
   }
 
   if (name === "bags") {

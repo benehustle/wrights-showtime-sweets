@@ -3,7 +3,7 @@ import { resolve } from "path";
 import { defineConfig } from "vite";
 import { cellMarkup } from "./src/markup.js";
 
-const PAGES_BASE = "/wrights-showtime-sweets/";
+const PAGES_BASE = "/";
 
 function rewriteUrl(url) {
   if (!url) return url;
