@@ -565,8 +565,7 @@ a { color: inherit; }
   max-width: none;
 }
 [data-fill="vip-button"]:empty,
-[data-fill="footer-social"]:empty,
-[data-fill="blog-story"]:empty { display: none; }
+[data-fill="footer-social"]:empty { display: none; }
 
 .rows { display: flex; flex-direction: column; }
 .rows article {
@@ -1462,6 +1461,6 @@ body.page-light { background: var(--night); color: var(--white); }
 }
 
 /* Keep text links easy to tap without covering neighbouring text. */
-[data-fill="blog-story"] a, .faq .answer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; vertical-align: middle; }
+.faq .answer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; vertical-align: middle; }
 .nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .site-footer a { min-width: 44px; }

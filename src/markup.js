@@ -51,7 +51,6 @@ const SOCIAL_ORDER = [
   ["instagram", "Instagram"],
   ["tiktok", "TikTok"],
   ["lemon8", "Lemon8"],
-  ["blog", "Blog"],
 ];
 
 export function safeUrl(url) {
@@ -208,12 +207,6 @@ export function renderFill(name) {
     return "";
   }
 
-  if (name === "blog-story") {
-    const url = safeUrl(SITE.socials.blogStory);
-    if (!url) return "";
-    return `<p><a class="text-link" href="${esc(url)}" target="_blank" rel="noopener">Read the full story on our blog →</a></p>`;
-  }
-
   return null;
 }
 
@@ -224,7 +217,6 @@ export function needsLiveRender() {
     past.length ||
     socialItems().length ||
     safeUrl(SITE.vip.signupUrl) ||
-    (SITE.bags.on && SITE.bags.items?.length) ||
-    safeUrl(SITE.socials.blogStory)
+    (SITE.bags.on && SITE.bags.items?.length)
   );
 }

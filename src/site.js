@@ -20,8 +20,6 @@ export const SITE = {
     instagram: "https://www.instagram.com/wrights.pick.n.mix.xxl",
     tiktok: "https://www.tiktok.com/@wrights.pick.n.mix.xxl",
     lemon8: "https://s.lemon8-app.com/s/GgbphcUwfy",
-    blog: "https://wrightspicknmixxxl.blogspot.com/",
-    blogStory: "https://wrightspicknmixxxl.blogspot.com/2026/05/sweet-success-story-behind-wrights-pick.html",
   },
   vip: {
     on: true,
